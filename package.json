@@ -1,69 +1,39 @@
 {
-  "name": "portfolio-web",
-  "version": "0.9.0",
+  "name": "ivanlamont-site",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@aws-sdk/client-ses": "^3.485.0",
-    "@chakra-ui/react": "^2.3.2",
-    "@emotion/react": "^11.10.4",
-    "@emotion/styled": "^11.10.4",
-    "@fortawesome/fontawesome-svg-core": "^6.2.0",
-    "@fortawesome/free-brands-svg-icons": "^6.2.0",
-    "@fortawesome/free-regular-svg-icons": "^6.2.0",
-    "@fortawesome/free-solid-svg-icons": "^6.2.0",
-    "@fortawesome/react-fontawesome": "^0.2.0",
-    "@react-spring/web": "^9.7.3",
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "@types/jest": "^29.5.11",
-    "@types/node": "^20.11.0",
-    "@types/react": "^18.2.47",
-    "@types/react-dom": "^18.2.18",
-    "axios": "^1.7.2",
-    "chroma-js": "^2.4.2",
-    "formik": "^2.2.9",
-    "framer-motion": "^7.3.5",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-remove-scroll": "^2.5.7",
-    "react-router-dom": "^6.21.1",
-    "react-scripts": "^5.0.1",
-    "react-spring": "^9.7.3",
-    "react-youtube": "^10.1.0",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4",
-    "yup": "^0.32.11"
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
   },
   "scripts": {
-    "start": "set PORT=4321 && react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite --port 5172",
+    "dev": "vite --port 5172",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr --emptyOutDir && node scripts/prerender.mjs",
+    "preview": "vite preview --port 5172",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "jest": {
-    "moduleNameMapper": {
-      "^axios$": "axios/dist/node/axios.cjs"
-    },
-    "transformIgnorePatterns": [
-      "node_modules/(?!axios)/"
-    ]
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.16.7",
-    "@types/chroma-js": "^2.4.3",
-    "prettier": "^2.7.1"
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.10.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

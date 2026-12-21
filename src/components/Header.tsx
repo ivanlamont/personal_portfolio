@@ -1,115 +1,54 @@
-import * as React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faChessKing, faEnvelope, faXmark } from "@fortawesome/free-solid-svg-icons";
-import {
-  faGithub,
-  faLinkedin,
-} from "@fortawesome/free-brands-svg-icons";
-import { Box, HStack, Link, IconButton, VStack, useDisclosure } from "@chakra-ui/react";
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import { useEffect, useId, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+import { pages, person } from "../site";
 
-type Social = {
-  id: number;
-  icon: IconProp;
-  url: string;
-};
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const menuId = useId();
 
-const socials: Social[] = [
-  {
-    id: 0,
-    icon: faEnvelope,
-    url: "mailto: ivanlamont@yahoo.com",
-  },
-  {
-    id: 1,
-    icon: faGithub,
-    url: "https://github.com/ivanlamont",
-  },
-  {
-    id: 2,
-    icon: faLinkedin,
-    url: "https://www.linkedin.com/in/ivan-lamont-18736a8/",
-  },
-  {
-    id: 3,
-    icon: faChessKing,
-    url: "https://www.chess.com/member/ivanlamont/",
-  },  
-  // {
-  //   id: 4,
-  //   icon: faYoutube,
-  //   url: "https://www.youtube.com/channel/UCa358WYu6UT7h09YhxAyx6A",
-  // },  
+  useEffect(() => setOpen(false), [pathname]);
 
-];
-
-const Header = () => {
-  const { isOpen, onToggle } = useDisclosure();
-
-  const handleClick = (anchor: string) => () => {
-    const id = `${anchor}-section`;
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <Box
-      position="fixed"
-      top={0}
-      left={0}
-      right={0}
-      zIndex={1000}
-      translateY={0}
-      transitionProperty="transform"
-      transitionDuration=".3s"
-      transitionTimingFunction="ease-in-out"
-      backgroundColor="#18181b"
-    >
-      <Box color="white" maxWidth="1280px" margin="0 auto">
-        <HStack
-          px={{ base: 4, sm: 6, md: 8, lg: 10 }}
-          py={{ base: 3, md: 4 }}
-          justifyContent="space-between"
-          alignItems="center"
+    <header className="masthead" data-open={open || undefined}>
+      <div className="masthead__inner">
+        <Link to="/" className="wordmark" aria-label={`${person.name}, home`}>
+          <span className="wordmark__name">Ivan J. Lamont</span>
+          <span className="wordmark__role" aria-hidden="true">
+            CTO &amp; engineer
+          </span>
+        </Link>
+        <button
+          type="button"
+          className="menu-button"
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => setOpen((o) => !o)}
         >
-          <nav>
-            <HStack spacing={{ base: 4, md: 6 }}>
-              {
-                socials.map(function(s, index) {return <a key={index} href={s.url} target="_blank" rel="noreferrer"><FontAwesomeIcon icon={s.icon} size="lg" /></a>})
-              }              
-            </HStack>
-          </nav>
-          <nav>
-            <HStack spacing={8} display={{ base: "none", md: "flex" }}>
-              <Link href="/" key="home" onClick={handleClick('home')}>Home</Link>
-              <Link href="/#projects" key="projects" onClick={handleClick('projects')}>Portfolio</Link>
-              <Link href="/#contact-me" key="contact" onClick={handleClick('contactme')}>Contact Me</Link>
-            </HStack>
-            <IconButton
-              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-              icon={<FontAwesomeIcon icon={isOpen ? faXmark : faBars} />}
-              variant="ghost"
-              color="white"
-              _hover={{ bg: "whiteAlpha.200" }}
-              display={{ base: "inline-flex", md: "none" }}
-              onClick={onToggle}
-            />
-          </nav>
-        </HStack>
-        {isOpen ? (
-          <VStack display={{ base: "flex", md: "none" }} alignItems="stretch" px={{ base: 4, sm: 6 }} pb={4} spacing={2}>
-            <Link href="/" onClick={onToggle}>Home</Link>
-            <Link href="/#projects" onClick={onToggle}>Portfolio</Link>
-            <Link href="/#contact-me" onClick={onToggle}>Contact Me</Link>
-          </VStack>
-        ) : null}
-      </Box>
-    </Box>
+          <span className="menu-button__bars" aria-hidden="true" />
+          <span>{open ? "Close" : "Menu"}</span>
+        </button>
+        <nav id={menuId} className="site-nav" aria-label="Main">
+          <ul>
+            {pages
+              .filter((p) => p.nav)
+              .map((p) => (
+                <li key={p.path}>
+                  <NavLink to={p.path} className={p.path === "/contact" ? "site-nav__cta" : undefined}>
+                    {p.nav}
+                  </NavLink>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
   );
-};
-export default Header;
+}
