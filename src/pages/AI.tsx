@@ -68,7 +68,7 @@ export default function AI() {
             </h1>
             <p className="page-head__dek">
               In 2026 I shipped fourteen platform repositories, around 29,000 automated tests and more than 9,400
-              contributions. Claude Code is how. Here is the method, the agent groups I trust with a client&rsquo;s
+              contributions. Claude Code is how, with OpenAI Codex and Cursor alongside it. Here is the method, the agent groups I trust with a client&rsquo;s
               instructions, the evidence, and the rules I don&rsquo;t bend.
             </p>
           </div>

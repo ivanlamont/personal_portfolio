@@ -26,7 +26,7 @@ const ROLES = [
   {
     k: "The frontier AI builder",
     t: "Claude is my engineering partner.",
-    d: "I build production systems with Claude Code and the Anthropic API: groups of agents that check each other’s work, AI inside regulated financial products, and the deterministic guardrails that keep it honest.",
+    d: "I build production systems with Claude Code and the Anthropic API, with OpenAI Codex and Cursor alongside them in the toolkit: groups of agents that check each other’s work, AI inside regulated financial products, and the deterministic guardrails that keep it honest.",
   },
 ];
 

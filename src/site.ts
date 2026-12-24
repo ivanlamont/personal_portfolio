@@ -38,7 +38,7 @@ export const pages: PageMeta[] = [
     nav: "Claude & AI",
     title: "Building with Claude | Ivan J. Lamont",
     description:
-      "How one engineer ships at the pace of a team: specifications, parallel Claude Code sessions, tens of thousands of tests, and groups of AI agents that check each other inside deterministic guardrails.",
+      "How one engineer ships at the pace of a team: specifications, parallel Claude Code sessions alongside Codex and Cursor, tens of thousands of tests, and groups of AI agents that check each other inside deterministic guardrails.",
   },
   {
     path: "/career",

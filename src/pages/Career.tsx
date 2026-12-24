@@ -19,7 +19,7 @@ const ENTRIES: Entry[] = [
         Prime Brokerage, the platform&rsquo;s first customer. <Link to="/work">The platform in detail</Link>.
       </>
     ),
-    tags: [".NET 10/11", "PostgreSQL", "AWS", "Azure", "Claude"],
+    tags: [".NET 10/11", "PostgreSQL", "AWS", "Azure", "Claude", "Codex", "Cursor"],
   },
   {
     when: "Dec 2025 to 2026",

@@ -21,17 +21,82 @@ const template = readFileSync(join(dist, "index.html"), "utf-8").replace(
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const abs = (path) => `${site}${path}`;
 
+const sameAs = [
+  "https://www.linkedin.com/in/ivan-lamont-18736a8/",
+  "https://github.com/ivanlamont",
+  "https://www.chess.com/member/ivanlamont/",
+  "https://www.youtube.com/channel/UCa358WYu6UT7h09YhxAyx6A",
+  "https://www.credly.com/badges/396fea86-89e6-453c-9ad3-ba0389f37e84/linked_in_profile",
+];
+
+// Structured data for search engines: who the site is about, and that the site is theirs.
+// Name variants in alternateName help a search for "Ivan Lamont" match "Ivan J. Lamont".
 const personLd = {
-  "@context": "https://schema.org",
   "@type": "Person",
+  ...(site ? { "@id": `${site}/#person`, url: `${site}/`, image: `${site}/og.jpg` } : {}),
   name: "Ivan J. Lamont",
+  alternateName: ["Ivan Lamont", "Ivan J Lamont"],
+  givenName: "Ivan",
+  familyName: "Lamont",
   jobTitle: "Chief Technology Officer",
+  description:
+    "Independent CTO, technical leader and advisor in financial technology: prime brokerage, trading and portfolio systems, built with Claude Code, Codex and Cursor.",
   worksFor: { "@type": "Organization", name: "Dangan Technology" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Trinity College Dublin" },
-  address: { "@type": "PostalAddress", addressRegion: "CA", addressCountry: "US" },
-  sameAs: ["https://github.com/ivanlamont", "https://www.linkedin.com/in/ivan-lamont-18736a8/"],
-  ...(site ? { url: `${site}/`, image: `${site}/og.jpg` } : {}),
+  address: { "@type": "PostalAddress", addressLocality: "San Francisco Bay Area", addressRegion: "CA", addressCountry: "US" },
+  knowsAbout: [
+    "Prime brokerage",
+    "Financial technology",
+    "Trading systems",
+    "Portfolio accounting",
+    "Software architecture",
+    "Claude Code",
+    "Anthropic Claude",
+    "OpenAI Codex",
+    "Cursor",
+    "AI agents",
+    ".NET",
+    "AWS",
+    "Azure",
+  ],
+  sameAs,
 };
+
+const homeLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    personLd,
+    {
+      "@type": "WebSite",
+      ...(site ? { "@id": `${site}/#website`, url: `${site}/` } : {}),
+      name: "Ivan J. Lamont",
+      alternateName: "Ivan Lamont",
+      inLanguage: "en-US",
+      ...(site ? { publisher: { "@id": `${site}/#person` } } : {}),
+    },
+    {
+      "@type": "ProfilePage",
+      ...(site ? { "@id": `${site}/#profile`, url: `${site}/` } : {}),
+      name: "Ivan J. Lamont: independent CTO, technical leader and advisor",
+      ...(site ? { mainEntity: { "@id": `${site}/#person` }, isPartOf: { "@id": `${site}/#website` } } : { mainEntity: personLd }),
+    },
+  ],
+};
+
+// Inner pages point back to the person, so every page is tied to the same entity.
+const pageLd = (meta) => ({
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: meta.title,
+  description: meta.description,
+  inLanguage: "en-US",
+  ...(site
+    ? { url: abs(meta.path), about: { "@id": `${site}/#person` }, author: { "@id": `${site}/#person` }, isPartOf: { "@id": `${site}/#website` } }
+    : {}),
+});
+
+// "</" inside JSON-LD would close the script element early.
+const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
 function head(meta, { noindex = false } = {}) {
   const tags = [
@@ -40,6 +105,7 @@ function head(meta, { noindex = false } = {}) {
     site ? `<link rel="canonical" href="${abs(meta.path)}" />` : "",
     `<meta property="og:type" content="${meta.path === "/" ? "profile" : "website"}" />`,
     `<meta property="og:site_name" content="Ivan J. Lamont" />`,
+    `<meta property="og:locale" content="en_US" />`,
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     site ? `<meta property="og:url" content="${abs(meta.path)}" />` : "",
@@ -47,9 +113,16 @@ function head(meta, { noindex = false } = {}) {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="Ivan J. Lamont, independent CTO, technical leader and advisor" />`,
+    meta.path === "/" ? `<meta property="profile:first_name" content="Ivan" />` : "",
+    meta.path === "/" ? `<meta property="profile:last_name" content="Lamont" />` : "",
     `<meta name="twitter:card" content="summary_large_image" />`,
-    noindex ? `<meta name="robots" content="noindex" />` : "",
-    meta.path === "/" ? `<script type="application/ld+json">${JSON.stringify(personLd)}</script>` : "",
+    `<meta name="twitter:title" content="${esc(meta.title)}" />`,
+    `<meta name="twitter:description" content="${esc(meta.description)}" />`,
+    `<meta name="twitter:image" content="${abs("/og.jpg")}" />`,
+    noindex
+      ? `<meta name="robots" content="noindex" />`
+      : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
+    noindex ? "" : ld(meta.path === "/" ? homeLd : pageLd(meta)),
   ];
   return tags.filter(Boolean).join("\n    ");
 }
@@ -98,7 +171,10 @@ for (const [from, to] of Object.entries(legacyRedirects)) {
 console.log(`wrote ${Object.keys(legacyRedirects).length} legacy redirects`);
 
 if (site) {
-  const urls = pages.map((p) => `  <url><loc>${abs(p.path)}</loc></url>`).join("\n");
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const urls = pages
+    .map((p) => `  <url><loc>${abs(p.path)}</loc><lastmod>${lastmod}</lastmod><priority>${p.path === "/" ? "1.0" : "0.8"}</priority></url>`)
+    .join("\n");
   writeFileSync(
     join(dist, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
